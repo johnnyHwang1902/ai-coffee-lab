@@ -1,0 +1,1 @@
+請在目前教材資料夾幫我蓋店，先閱讀 README.md、build.mjs、shop.json 與 workshop/page.html。用現成 Three.js 店面範本，將 shop.json 的 name 改成 Morning。只修改 shop.json 與產生 my-cafe.html。先檢查 node --version，有 Node.js 20 以上再跑 node build.mjs。若沒有，停下告訴我怎麼裝。不要連接帳號或執行 manager.mjs。請確認檔案產生、店名正確，原單重算 196 杯、505.46 美元。完成後給我可開啟的 my-cafe.html 路徑。若無法實際執行，請明說。

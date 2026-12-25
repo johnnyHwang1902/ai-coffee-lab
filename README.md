@@ -1,10 +1,62 @@
-# 豪Lau 科技 ☕ 開店第一天
+# 豪Lau 科技 ☕ 讓 AI 開一家 3D 咖啡廳
 
-兩位客人都想喝美式。五美元只賣出一杯，便宜五毛能多賣一杯。到了下午四點，整家店還會多賺嗎？
+**[下載整份教材 ZIP](https://github.com/johnnyHwang1902/ai-coffee-lab/archive/refs/heads/main.zip)**　或按綠色 **Code → Download ZIP**。Mac 連按兩下 ZIP，Windows 按右鍵選「全部解壓縮」。打開解壓後的 **ai-coffee-lab-main** 資料夾。先別在 GitHub 頁面直接點 HTML，那裡會顯示程式碼。
 
-**[下載教材 ZIP](https://github.com/johnnyHwang1902/ai-coffee-lab/archive/refs/heads/main.zip)**　解壓縮後打開資料夾，點兩下 **index.html**。也可以在本頁按綠色 **Code → Download ZIP**。GitHub 上直接點檔名只會看到原始碼。請在電腦用瀏覽器開啟解壓後的檔案。無須安裝、登入或提供金鑰。
+| 想做什麼 | 第一步 |
+|---|---|
+| 看影片裡的立體店面和客人 | 用電腦瀏覽器打開 **cafe.html**，不需要登入或安裝 |
+| 用 Codex 建自己的版本 | 往下看第 2 步，做完會多出 **my-cafe.html** |
+| 換 AI 來決定售價、進貨和排班 | 第 3 步手動貼單，或第 4 步用本機工具，選一種即可 |
+| 算降價五毛的效果 | 打開 **index.html**，這份只做兩人和全日試算 |
 
-這是影片第一天的離線試算版。它含原始客人名單、店長答覆與結帳規則。三間店的 3D 場景、付費模型連線和跨日競賽留在製作端。重新整理就會重設。
+## 1. 先看店面
+
+打開 **cafe.html**，拖曳轉動，滾輪縮放。「看建店」會按施工順序顯示地板、牆、吧台、桌椅、陳設和店員。按「客人 01」或「客人 02」可單獨跟拍兩位客人。兩段分別回放同一天的訂單，時間有放慢，其他客人暫時隱藏。「開門營業」則讓全日 247 位客人依序進場。全日快轉會略過短動作。按「看日報」會直接結算整天。重新整理回到這份網頁的初始設定。
+
+看不到 3D 時，換支援 WebGL 2 且開啟硬體加速的瀏覽器。只開本機檔案不會呼叫 AI。
+
+## 2. 讓 Codex 幫你蓋一間 Morning
+
+1. 安裝 [Codex](https://developers.openai.com/codex/quickstart/) 和 [Node.js](https://nodejs.org/en/download) 的 LTS 版（20 以上）。登入 Codex，選擇剛才解壓縮的整個資料夾作為本機專案。請確認工作位置在自己的副本裡。
+2. 打開 [建店提示詞.txt](建店提示詞.txt)，整段貼給 Codex。它會改 **shop.json** 的店名，執行 `node build.mjs`，把現成 Three.js 場景、營運規則和首日資料組合成一個離線網頁。AI 操作會使用你的帳號額度。
+3. 打開新出現的 **my-cafe.html**，看牆上和吧台的 Morning。原來的 **cafe.html** 保留。想換店名再改 shop.json，重新建置會覆寫 my-cafe.html，請先另存想保留的版本。
+
+若不用 Codex，也可以手動改 shop.json。Mac 在 Finder 對資料夾按右鍵，從「服務」選在該資料夾開啟終端機。Windows 在資料夾空白處按右鍵選「在終端機中開啟」。在包含 build.mjs 的目錄中，兩種系統都用以下兩行。若第一行找不到指令，請先裝 Node.js 並重開終端機。
+
+```sh
+node --version
+node build.mjs
+```
+
+### 想真正改 3D 場景
+
+幾何和動作原始碼在 workshop/src。01 到 06 依序是地板、房間、吧台、座位、陳設和店員。people.js 是客人，scene.js 控制移動與相機。預設附上打包好的 workshop/shop.js，改店名不用裝其他套件。要動桌椅，可在副本中先讀 workshop/package.json，再給 Codex 這段提示詞。
+
+> 保留原檔。在 workshop/src/04-dining.js 找靠窗的桌椅，把同一組桌椅往店內挪一點。保留走道，不改帳目或客人的預算。在 workshop 目錄安裝 package.json 指定的 three 與 esbuild，執行 node pack.mjs。回到教材根目錄跑 node build.mjs。打開 my-cafe.html，轉動角度檢查桌椅有沒有撞牆，告訴我具體改了哪一行。若未能檢查請說明。
+
+## 3. 請 AI 做一次真的經營決定
+
+打開 3D 頁面 →「請店長」→「複製開店單」。另外開一個沒有教材及專案上下文的 ChatGPT 對話，**只貼開店單**，把整段 JSON 回覆貼到下方，按「套用決定」。確認下方標為「貼入的決定」。這時按「開門營業」才會看到你的店長怎麼經營。複製失敗時可手動全選並複製。
+
+想對照影片，先留存自己的決定，再按「請店長」→「使用影片原單」。這是重播當時的回答，沒有再次呼叫模型。影片原單美式 $5、不加人、9 盤可頌。一天 196 杯，營業損益 $505.46。AI 每次回覆可能不同。店長每天決定一次，櫃台與吧台由程式依流程運作，沒有讓 AI 自己填營收。
+
+## 4. 進階選用：用本機 Codex CLI 自動送單
+
+需要 [Codex CLI](https://developers.openai.com/codex/cli/) 並已登入。桌面 App 能用，不代表終端機已找到 codex。先檢查 `codex --version` 和 `codex login status`。以下腳本在本機臨時目錄呼叫 [codex exec](https://developers.openai.com/codex/noninteractive/)，以唯讀模式送出一張開店單，不傳名單、答案或影片。這會耗用一次模型用量，依本機登入方式計費。不要把金鑰貼給網頁。先閱讀 manager.mjs，確認再執行。
+
+```sh
+node manager.mjs --ask
+```
+
+成功會有 **decision.json**，並更新 **my-cafe.html**。重新開啟，確認下方是「新店長決定」。要重建同一決定用 `node build.mjs --decision`，不用重新呼叫。要請店長重答，先把舊 decision.json 改名留存。若 CLI 版本不支援選項或 Windows 找不到可執行檔，改用第 3 步。請勿把自己的 decision.json 上傳到公開庫。
+
+以上是單店首日實驗。影片裡三店的三十天競賽另有歷史帳本，不含在教材裡。
+
+---
+
+## 加練：單獨改美式的價格
+
+請開啟 **index.html**，這裡與 3D 店各自重算，決定不會自動互傳。
 
 ## 跟 Johnny 做一次
 
@@ -12,29 +64,6 @@
 2. **請店長**　選「用影片的決定」就能對答案。想自己請 AI 當店長，按「複製開店單」，貼到新的 ChatGPT 對話。只給 [開店單](店長開店單.txt)，別把名單跟答案給它。把它回覆的整段 JSON 貼回右欄，按「套用決定」。複製失敗時選取左欄文字，按 ⌘ C 或 Ctrl C。格式錯誤可請模型照原欄位重答。AI 回覆可能不同。
 3. **結帳**　影片的決定會把美式設回 $5。按「跑完第一天」應有 **247 位進店、196 杯成交、營業損益 +$505.46**。按下方明細能查個別客人沒買的原因。
 4. **只改一件事**　留在結帳頁，只改美式到 $4.50 再跑。207 杯，+$528.09，比原本多 $22.63。每次從同一天早上開始。打開「調整模擬人數與成本」可試另一種店況，100% 才是原名單。
-
-## 想用一段指令下載並開啟？
-
-以下跟手動下載二選一。只下載這個專案到個人資料夾內的新目錄、解壓、交給預設瀏覽器開啟。無需管理員權限。
-
-**Mac**　打開「終端機」，整段貼上後按 Return。
-
-```sh
-d="$(mktemp -d "$HOME/Downloads/CoffeeLab.XXXXXX")" &&
-curl -fL https://github.com/johnnyHwang1902/ai-coffee-lab/archive/refs/heads/main.zip -o "$d/lesson.zip" &&
-ditto -x -k "$d/lesson.zip" "$d" &&
-open "$d/ai-coffee-lab-main/index.html"
-```
-
-**Windows**　開啟 PowerShell，整段貼上後按 Enter。
-
-```powershell
-$d = Join-Path $HOME ("CoffeeLab-" + [guid]::NewGuid().ToString("N"))
-New-Item -ItemType Directory -Path $d -ErrorAction Stop | Out-Null
-Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/johnnyHwang1902/ai-coffee-lab/archive/refs/heads/main.zip' -OutFile "$d/lesson.zip" -ErrorAction Stop
-Expand-Archive -LiteralPath "$d/lesson.zip" -DestinationPath $d -ErrorAction Stop
-Start-Process -FilePath "$d/ai-coffee-lab-main/index.html"
-```
 
 ## 這間店怎麼算
 
@@ -44,8 +73,3 @@ Start-Process -FilePath "$d/ai-coffee-lab-main/index.html"
 - 營業損益從銷售扣掉實耗、報廢、員工薪水、租金水電及刷卡費。未用完且可留的材料算庫存，所以打烊現金與損益不同。$10,000 是周轉金，未計選址、押金、裝潢、設備、店長本人薪資、稅及回頭客。這是情境試算，不能用來預測真店獲利。
 - [Moe Coffee 菜單](https://moecoffee.coffee/order/moe-coffee-kanas-st-4195-suite-104-kanas-st) 作為當地價格參考。[Square 交易報告](https://squareup.com/us/en/press/fall-restaurant-report-2024) 用來選尖峰時段。[咖啡店排班訪談](https://perfectdailygrind.com/2019/05/a-cafe-owners-guide-to-scheduling/) 提供尖峰重疊排班的做法。實際人數、價格區間、耐心、工時與成本都是本片設定。
 
-## 進一步自己做
-
-把解壓縮的資料夾複製一份，用 Codex 開啟副本。可從下面這段開始。這是教學用改寫，產生的畫面會不同。
-
-> 請先閱讀 index.html 的 base、traffic、simulate 和首日名單。另存新檔，不要覆寫教材。用 Three.js 做一間能轉動視角的咖啡廳，設入口、櫃台、吧台和取杯處。先把前兩位客人的進店、排隊、離開或取杯演出來，行為要跟 simulate 一致。先核對美式定價 500 和 450 美分時兩人分別付了多少，再跑一整天核對 196 杯和 50546 美分。保留每筆未成交原因。不要連接外部帳號。
